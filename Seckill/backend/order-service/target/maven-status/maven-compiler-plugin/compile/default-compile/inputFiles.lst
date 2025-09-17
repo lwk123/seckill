@@ -1,0 +1,10 @@
+/Users/luocheng/CodeBuddy/Seckill/backend/order-service/src/main/java/com/seckill/order/config/RedisConfig.java
+/Users/luocheng/CodeBuddy/Seckill/backend/order-service/src/main/java/com/seckill/order/controller/OrderController.java
+/Users/luocheng/CodeBuddy/Seckill/backend/order-service/src/main/java/com/seckill/order/kafka/SeckillConsumer.java
+/Users/luocheng/CodeBuddy/Seckill/backend/order-service/src/main/java/com/seckill/order/entity/SeckillOrder.java
+/Users/luocheng/CodeBuddy/Seckill/backend/order-service/src/main/java/com/seckill/order/OrderServiceApplication.java
+/Users/luocheng/CodeBuddy/Seckill/backend/order-service/src/main/java/com/seckill/order/mapper/OrderMapper.java
+/Users/luocheng/CodeBuddy/Seckill/backend/order-service/src/main/java/com/seckill/order/entity/Order.java
+/Users/luocheng/CodeBuddy/Seckill/backend/order-service/src/main/java/com/seckill/order/mapper/SeckillOrderMapper.java
+/Users/luocheng/CodeBuddy/Seckill/backend/order-service/src/main/java/com/seckill/order/service/ProductServiceClient.java
+/Users/luocheng/CodeBuddy/Seckill/backend/order-service/src/main/java/com/seckill/order/service/OrderService.java

@@ -1,0 +1,212 @@
+server:
+  port: 8081
+  compression:
+    enabled: true
+    mime-types: application/json,application/xml,text/html,text/xml,text/plain
+    min-response-size: 2048
+
+spring:
+  application:
+    name: product-service
+  
+  # 主数据源配置 - 写操作
+  datasource:
+    primary:
+      url: jdbc:mysql://mysql:3306/seckill_db?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&useSSL=false
+      username: ${MYSQL_USER:seckill}
+      password: ${MYSQL_PASSWORD:seckill123}
+      driver-class-name: com.mysql.cj.jdbc.Driver
+      type: com.zaxxer.hikari.HikariDataSource
+      hikari:
+        maximum-pool-size: 20
+        minimum-idle: 5
+        idle-timeout: 30000
+        connection-timeout: 30000
+        max-lifetime: 1800000
+        auto-commit: true
+        pool-name: ProductHikariCP
+    
+    # 读数据源配置 - 读操作
+    read:
+      url: jdbc:mysql://mysql-read:3306/seckill_db?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&useSSL=false
+      username: ${MYSQL_USER:seckill}
+      password: ${MYSQL_PASSWORD:seckill123}
+      driver-class-name: com.mysql.cj.jdbc.Driver
+      type: com.zaxxer.hikari.HikariDataSource
+      hikari:
+        maximum-pool-size: 30
+        minimum-idle: 10
+        idle-timeout: 30000
+        connection-timeout: 30000
+        max-lifetime: 1800000
+        auto-commit: true
+        pool-name: ProductReadHikariCP
+  
+  # MyBatis配置
+  mybatis:
+    mapper-locations: classpath:mapper/*.xml
+    type-aliases-package: com.seckill.product.entity
+    configuration:
+      map-underscore-to-camel-case: true
+      default-fetch-size: 100
+      default-statement-timeout: 30
+      cache-enabled: true
+      lazy-loading-enabled: true
+      multiple-result-sets-enabled: true
+      use-column-label: true
+      use-generated-keys: true
+  
+  # Redis配置 (Redisson)
+  redis:
+    host: redis
+    port: 6379
+    password: ${REDIS_PASSWORD:redis123}
+    database: 0
+    timeout: 3000
+    redisson:
+      config: |
+        singleServerConfig:
+          idleConnectionTimeout: 30000
+          connectTimeout: 3000
+          timeout: 3000
+          retryAttempts: 3
+          retryInterval: 1500
+          connectionPoolSize: 64
+          connectionMinimumIdleSize: 10
+          subscriptionConnectionPoolSize: 50
+          dnsMonitoringInterval: 5000
+          subscriptionConnectionMinimumIdleSize: 1
+  
+  # Redis集群配置
+  redis-cluster:
+    nodes: redis-node-1:6379,redis-node-2:6379,redis-node-3:6379
+    password: ${REDIS_PASSWORD:redis123}
+    max-redirects: 3
+  
+  # 缓存配置
+  cache:
+    type: redis
+    redis:
+      time-to-live: 3600000
+      cache-null-values: true
+      use-key-prefix: true
+      key-prefix: product:
+  
+  # Kafka配置
+  kafka:
+    bootstrap-servers: kafka:9092
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
+      acks: all
+      retries: 3
+      batch-size: 16384
+      buffer-memory: 33554432
+      properties:
+        linger.ms: 5
+        request.timeout.ms: 60000
+        max.block.ms: 60000
+    consumer:
+      group-id: product-group
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.springframework.kafka.support.serializer.JsonDeserializer
+      auto-offset-reset: earliest
+      enable-auto-commit: false
+      max-poll-records: 500
+      properties:
+        spring.json.trusted.packages: com.seckill.product.entity,com.seckill.product.dto
+  
+  # 分布式追踪配置
+  zipkin:
+    base-url: http://zipkin:9411
+    service:
+      name: ${spring.application.name}
+    sender:
+      type: web
+  sleuth:
+    sampler:
+      probability: 1.0
+
+# Eureka配置
+eureka:
+  client:
+    service-url:
+      defaultZone: http://eureka-server:8761/eureka/
+    registry-fetch-interval-seconds: 5
+  instance:
+    prefer-ip-address: true
+    lease-renewal-interval-in-seconds: 5
+    lease-expiration-duration-in-seconds: 10
+    instance-id: ${spring.application.name}:${server.port}:${random.uuid}
+
+# 监控配置
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,prometheus,metrics,loggers,caches
+  endpoint:
+    health:
+      show-details: always
+    prometheus:
+      enabled: true
+  metrics:
+    export:
+      prometheus:
+        enabled: true
+    distribution:
+      percentiles-histogram:
+        http.server.requests: true
+      sla:
+        http.server.requests: 10ms, 50ms, 100ms, 200ms, 500ms, 1s
+      percentiles:
+        http.server.requests: 0.5, 0.9, 0.95, 0.99
+
+# 秒杀配置
+seckill:
+  redis:
+    stock-key-prefix: seckill:stock:
+    result-key-prefix: seckill:result:
+    # 本地缓存过期时间
+    local-cache-seconds: 60
+    # 分布式锁过期时间
+    lock-timeout-seconds: 3
+    # 库存预热时间（秒杀开始前多少秒）
+    stock-warmup-seconds: 300
+  kafka:
+    topic: seckill-events
+    # 死信队列主题
+    dead-letter-topic: seckill-dead-letter
+  # 秒杀限流配置
+  rate-limit:
+    enabled: true
+    # 每秒最大请求数
+    permits-per-second: 1000
+    # 预热时间（秒）
+    warmup-period-seconds: 5
+  # 风控配置
+  risk-control:
+    enabled: true
+    # 单用户单商品最大购买次数
+    max-buy-count: 1
+    # 单IP最大请求次数/分钟
+    max-requests-per-minute: 30
+
+# 本地缓存配置 (Caffeine)
+caffeine:
+  product:
+    # 最大缓存条目数
+    max-size: 1000
+    # 过期时间（秒）
+    expire-seconds: 300
+  seckill:
+    max-size: 500
+    expire-seconds: 60
+
+# 线程池配置
+thread-pool:
+  core-size: 10
+  max-size: 20
+  queue-capacity: 100
+  keep-alive-seconds: 60
+  thread-name-prefix: product-async-

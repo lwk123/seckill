@@ -1,0 +1,85 @@
+apiVersion: chaos-mesh.org/v1alpha1
+kind: PodChaos
+metadata:
+  name: product-service-failure
+spec:
+  action: pod-failure
+  mode: one
+  selector:
+    namespaces:
+      - default
+    labelSelectors:
+      "app": "product-service"
+  duration: "30s"
+  scheduler:
+    cron: "@every 10m"
+
+---
+apiVersion: chaos-mesh.org/v1alpha1
+kind: NetworkChaos
+metadata:
+  name: network-latency
+spec:
+  action: delay
+  mode: one
+  selector:
+    namespaces:
+      - default
+    labelSelectors:
+      "app": "product-service"
+  delay:
+    latency: "500ms"
+    correlation: "100"
+    jitter: "100ms"
+  duration: "1m"
+  direction: "to"
+  scheduler:
+    cron: "@every 15m"
+
+---
+apiVersion: chaos-mesh.org/v1alpha1
+kind: StressChaos
+metadata:
+  name: cpu-stress
+spec:
+  mode: one
+  selector:
+    namespaces:
+      - default
+    labelSelectors:
+      "app": "product-service"
+  stressors:
+    cpu:
+      workers: 4
+      load: 80
+      options: ["--cpu 4", "--timeout 60"]
+  duration: "1m"
+  scheduler:
+    cron: "@every 20m"
+
+---
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: chaos-alerts
+spec:
+  groups:
+  - name: chaos-experiments
+    rules:
+    - alert: HighErrorRateDuringChaos
+      expr: rate(http_server_requests_seconds_count{status=~"5.."}[1m]) / rate(http_server_requests_seconds_count[1m]) > 0.05
+      for: 2m
+      labels:
+        severity: warning
+      annotations:
+        summary: "High error rate during chaos experiment"
+        description: "Error rate is {{ $value }} for service {{ $labels.service }}"
+        
+    - alert: ServiceRecoveryFailure
+      expr: up{job=~"product-service|order-service"} == 0
+      for: 5m
+      labels:
+        severity: critical
+      annotations:
+        summary: "Service failed to recover from chaos"
+        description: "Service {{ $labels.instance }} is down after chaos experiment"

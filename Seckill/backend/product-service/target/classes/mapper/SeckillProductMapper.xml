@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.seckill.product.repository.SeckillProductRepository">
+    
+    <resultMap id="BaseResultMap" type="com.seckill.product.entity.SeckillProduct">
+        <id column="id" property="id" jdbcType="BIGINT"/>
+        <result column="product_id" property="productId" jdbcType="BIGINT"/>
+        <result column="seckill_price" property="seckillPrice" jdbcType="DECIMAL"/>
+        <result column="stock_count" property="stockCount" jdbcType="INTEGER"/>
+        <result column="start_date" property="startDate" jdbcType="TIMESTAMP"/>
+        <result column="end_date" property="endDate" jdbcType="TIMESTAMP"/>
+        <result column="version" property="version" jdbcType="BIGINT"/>
+        <result column="created_at" property="createdAt" jdbcType="TIMESTAMP"/>
+        <result column="updated_at" property="updatedAt" jdbcType="TIMESTAMP"/>
+    </resultMap>
+
+    <select id="findUpcomingSeckillProducts" resultMap="BaseResultMap">
+        SELECT * FROM seckill_products 
+        WHERE start_date > NOW() 
+        ORDER BY start_date ASC
+        LIMIT #{limit}
+    </select>
+
+    <select id="findById" resultMap="BaseResultMap" parameterType="java.lang.Long">
+        SELECT * FROM seckill_products WHERE id = #{id}
+    </select>
+
+    <insert id="save" parameterType="com.seckill.product.entity.SeckillProduct">
+        INSERT INTO seckill_products(
+            product_id, seckill_price, stock_count, 
+            start_date, end_date, created_at, updated_at
+        ) VALUES (
+            #{productId}, #{seckillPrice}, #{stockCount}, 
+            #{startDate}, #{endDate}, NOW(), NOW()
+        )
+    </insert>
+
+    <update id="update" parameterType="com.seckill.product.entity.SeckillProduct">
+        UPDATE seckill_products SET
+            product_id = #{productId},
+            seckill_price = #{seckillPrice},
+            stock_count = #{stockCount},
+            start_date = #{startDate},
+            end_date = #{endDate},
+            updated_at = NOW(),
+            version = version + 1
+        WHERE id = #{id} AND version = #{version}
+    </update>
+
+    <delete id="deleteById" parameterType="java.lang.Long">
+        DELETE FROM seckill_products WHERE id = #{id}
+    </delete>
+</mapper>

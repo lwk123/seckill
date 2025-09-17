@@ -1,0 +1,5 @@
+com/seckill/gateway/controller/FallbackController.class
+com/seckill/gateway/config/CircuitBreakerConfig.class
+com/seckill/gateway/GatewayApplication.class
+com/seckill/gateway/config/SecurityConfig.class
+com/seckill/gateway/config/RateLimiterConfig.class

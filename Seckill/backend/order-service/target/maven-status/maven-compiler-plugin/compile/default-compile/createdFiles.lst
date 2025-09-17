@@ -1,0 +1,10 @@
+com/seckill/order/mapper/OrderMapper.class
+com/seckill/order/service/OrderService.class
+com/seckill/order/entity/Order.class
+com/seckill/order/controller/OrderController.class
+com/seckill/order/service/ProductServiceClient.class
+com/seckill/order/entity/SeckillOrder.class
+com/seckill/order/mapper/SeckillOrderMapper.class
+com/seckill/order/OrderServiceApplication.class
+com/seckill/order/config/RedisConfig.class
+com/seckill/order/kafka/SeckillConsumer.class

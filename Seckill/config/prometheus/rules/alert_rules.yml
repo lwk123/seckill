@@ -1,0 +1,92 @@
+groups:
+  - name: seckill_system_alerts
+    rules:
+      # 服务可用性告警
+      - alert: ServiceDown
+        expr: up == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "服务 {{ $labels.instance }} 已停止"
+          description: "服务 {{ $labels.instance }} 已停止运行超过1分钟。"
+
+      # API响应时间告警
+      - alert: HighApiLatency
+        expr: http_server_requests_seconds_max{uri!~".*actuator.*"} > 1
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          summary: "API {{ $labels.uri }} 响应时间过长"
+          description: "API {{ $labels.uri }} 在 {{ $labels.instance }} 上的响应时间超过1秒，当前值: {{ $value }}s"
+
+      # 高CPU使用率告警
+      - alert: HighCpuUsage
+        expr: process_cpu_usage > 0.8
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "服务 {{ $labels.instance }} CPU使用率过高"
+          description: "服务 {{ $labels.instance }} CPU使用率超过80%已持续5分钟，当前值: {{ $value | humanizePercentage }}"
+
+      # 高内存使用率告警
+      - alert: HighMemoryUsage
+        expr: sum(jvm_memory_used_bytes) by (instance) / sum(jvm_memory_max_bytes) by (instance) > 0.85
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "服务 {{ $labels.instance }} 内存使用率过高"
+          description: "服务 {{ $labels.instance }} 内存使用率超过85%已持续5分钟，当前值: {{ $value | humanizePercentage }}"
+
+      # Redis高内存使用率告警
+      - alert: RedisHighMemoryUsage
+        expr: redis_memory_used_bytes / redis_memory_max_bytes > 0.8
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Redis {{ $labels.instance }} 内存使用率过高"
+          description: "Redis {{ $labels.instance }} 内存使用率超过80%已持续5分钟，当前值: {{ $value | humanizePercentage }}"
+
+      # Kafka消息积压告警
+      - alert: KafkaLagTooHigh
+        expr: kafka_consumergroup_lag > 1000
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Kafka消费组 {{ $labels.consumergroup }} 消息积压"
+          description: "Kafka主题 {{ $labels.topic }} 的消费组 {{ $labels.consumergroup }} 消息积压超过1000条已持续10分钟，当前值: {{ $value }}"
+
+      # MySQL连接数过高告警
+      - alert: MySQLTooManyConnections
+        expr: mysql_global_status_threads_connected / mysql_global_variables_max_connections > 0.8
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "MySQL {{ $labels.instance }} 连接数过高"
+          description: "MySQL {{ $labels.instance }} 连接数超过最大连接数的80%已持续5分钟，当前值: {{ $value | humanizePercentage }}"
+
+      # 秒杀系统特定告警 - 高并发请求
+      - alert: SeckillHighConcurrency
+        expr: rate(http_server_requests_seconds_count{uri=~"/api/products/seckill/.*"}[1m]) > 1000
+        for: 1m
+        labels:
+          severity: warning
+        annotations:
+          summary: "秒杀接口 {{ $labels.uri }} 高并发请求"
+          description: "秒杀接口 {{ $labels.uri }} 每分钟请求数超过1000，当前值: {{ $value }}"
+
+      # 秒杀系统特定告警 - 高错误率
+      - alert: SeckillHighErrorRate
+        expr: sum(rate(http_server_requests_seconds_count{uri=~"/api/products/seckill/.*", status=~"5.."}[5m])) by (uri) / sum(rate(http_server_requests_seconds_count{uri=~"/api/products/seckill/.*"}[5m])) by (uri) > 0.05
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: "秒杀接口 {{ $labels.uri }} 错误率过高"
+          description: "秒杀接口 {{ $labels.uri }} 错误率超过5%已持续2分钟，当前值: {{ $value | humanizePercentage }}"

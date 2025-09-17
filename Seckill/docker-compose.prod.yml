@@ -1,0 +1,151 @@
+version: '3.8'
+
+services:
+  # 基础设施
+  mysql:
+    image: mysql:8.0
+    container_name: seckill-mysql
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+      MYSQL_DATABASE: seckill_db
+      MYSQL_USER: ${MYSQL_USER}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD}
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./config/mysql/init.sql:/docker-entrypoint-initdb.d/init.sql
+    networks:
+      - seckill-network
+
+  redis:
+    image: redis:7-alpine
+    container_name: seckill-redis
+    environment:
+      REDIS_PASSWORD: ${REDIS_PASSWORD}
+    ports:
+      - "6379:6379"
+    command: redis-server --requirepass $${REDIS_PASSWORD}
+    volumes:
+      - redis_data:/data
+    networks:
+      - seckill-network
+
+  zookeeper:
+    image: confluentinc/cp-zookeeper:7.4.0
+    container_name: zookeeper
+    environment:
+      ZOOKEEPER_CLIENT_PORT: 2181
+      ZOOKEEPER_TICK_TIME: 2000
+    networks:
+      - seckill-network
+
+  kafka:
+    image: confluentinc/cp-kafka:7.4.0
+    container_name: kafka
+    depends_on:
+      - zookeeper
+    environment:
+      KAFKA_BROKER_ID: 1
+      KAFKA_ZOOKEEPER_CONNECT: zookeeper:2181
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka:9092
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
+    ports:
+      - "9092:9092"
+    networks:
+      - seckill-network
+
+  # 微服务
+  eureka-server:
+    build:
+      context: ./backend/eureka-server
+      dockerfile: ../Dockerfile
+    ports:
+      - "8761:8761"
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+    networks:
+      - seckill-network
+    depends_on:
+      - mysql
+      - redis
+
+  gateway:
+    build:
+      context: ./backend/gateway
+      dockerfile: ../Dockerfile
+    ports:
+      - "8080:8080"
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+      EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://eureka-server:8761/eureka/
+    networks:
+      - seckill-network
+    depends_on:
+      - eureka-server
+
+  product-service:
+    build:
+      context: ./backend/product-service
+      dockerfile: ../Dockerfile
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+      EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://eureka-server:8761/eureka/
+    networks:
+      - seckill-network
+    depends_on:
+      - eureka-server
+      - mysql
+      - redis
+      - kafka
+
+  order-service:
+    build:
+      context: ./backend/order-service
+      dockerfile: ../Dockerfile
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+      EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://eureka-server:极速秒杀8761/eureka/
+    networks:
+      - seckill-network
+    depends_on:
+      - eureka-server
+      - mysql
+      - redis
+      - kafka
+
+  user-service:
+    build:
+      context: ./backend/user-service
+      dockerfile: ../Dockerfile
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+      EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://eureka-server:8761/eureka/
+    networks:
+      - seckill-network
+    depends_on:
+      - eureka-server
+      - mysql
+      - redis
+
+  # 前端
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: ../Dockerfile
+    ports:
+      - "3000:80"
+    networks:
+      - seckill-network
+    depends_on:
+      - gateway
+
+volumes:
+  mysql_data:
+  redis_data:
+
+networks:
+  seckill-network:
+    driver: bridge

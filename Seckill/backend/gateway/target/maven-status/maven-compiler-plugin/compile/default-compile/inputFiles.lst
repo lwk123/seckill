@@ -1,0 +1,5 @@
+/Users/luocheng/CodeBuddy/Seckill/backend/gateway/src/main/java/com/seckill/gateway/GatewayApplication.java
+/Users/luocheng/CodeBuddy/Seckill/backend/gateway/src/main/java/com/seckill/gateway/config/SecurityConfig.java
+/Users/luocheng/CodeBuddy/Seckill/backend/gateway/src/main/java/com/seckill/gateway/config/RateLimiterConfig.java
+/Users/luocheng/CodeBuddy/Seckill/backend/gateway/src/main/java/com/seckill/gateway/config/CircuitBreakerConfig.java
+/Users/luocheng/CodeBuddy/Seckill/backend/gateway/src/main/java/com/seckill/gateway/controller/FallbackController.java

@@ -1,0 +1,10 @@
+/Users/luocheng/CodeBuddy/Seckill/backend/user-service/src/main/java/com/seckill/user/config/SecurityConfig.java
+/Users/luocheng/CodeBuddy/Seckill/backend/user-service/src/main/java/com/seckill/user/filter/JwtAuthenticationFilter.java
+/Users/luocheng/CodeBuddy/Seckill/backend/user-service/src/main/java/com/seckill/user/service/UserService.java
+/Users/luocheng/CodeBuddy/Seckill/backend/user-service/src/main/java/com/seckill/user/repository/UserRepository.java
+/Users/luocheng/CodeBuddy/Seckill/backend/user-service/src/main/java/com/seckill/user/util/JwtUtil.java
+/Users/luocheng/CodeBuddy/Seckill/backend/user-service/src/main/java/com/seckill/user/mapper/UserMapper.java
+/Users/luocheng/CodeBuddy/Seckill/backend/user-service/src/main/java/com/seckill/user/controller/AuthController.java
+/Users/luocheng/CodeBuddy/Seckill/backend/user-service/src/main/java/com/seckill/user/service/CustomUserDetailsService.java
+/Users/luocheng/CodeBuddy/Seckill/backend/user-service/src/main/java/com/seckill/user/entity/User.java
+/Users/luocheng/CodeBuddy/Seckill/backend/user-service/src/main/java/com/seckill/user/UserServiceApplication.java
